@@ -267,6 +267,9 @@ private fun FilmCatalog(
                 val seriesRow = rememberPagedRow(data.series, AnimeCard::rowKey) {
                     app.catalogApi.cardsPage("series", it)
                 }
+                val bstationRow = rememberPagedRow(data.bstation, AnimeCard::rowKey) {
+                    app.catalogApi.cardsPage("bstation", it)
+                }
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = 28.dp),
@@ -310,6 +313,8 @@ private fun FilmCatalog(
                     }
                     filmRow("Horor Terbaru", "Siap-siap merinding", horrorRow, "horror", onOpenTitle)
                     rankedRow("Top 10 Horor", data.topHorror, "horror", onOpenTitle)
+                    // Subset film Indonesia (slug sama) → detail & player dari koleksi indonesia.
+                    filmRow("Film Indonesia Bstation", "Langsung dari Bilibili.tv", bstationRow, "indonesia", onOpenTitle)
                     filmRow("Series", "Serial TV pilihan", seriesRow, "series", onOpenTitle)
                     if (
                         data.latestMovies.isEmpty() &&

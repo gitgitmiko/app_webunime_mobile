@@ -318,7 +318,7 @@ fun DetailScreen(
                                             data.type?.takeIf { it.isNotBlank() }?.let {
                                                 MetaChip(it)
                                             }
-                                            val isMovie = collection == "movies" || collection == "horror"
+                                            val isMovie = collection == "movies" || collection == "horror" || collection == "indonesia"
                                             if (!isMovie) {
                                                 data.episodes_count?.let {
                                                     MetaChip("$it episode")
@@ -360,7 +360,7 @@ fun DetailScreen(
                                         "Tonton",
                                         modifier = Modifier.padding(horizontal = 0.dp),
                                     )
-                                    val isMovie = collection == "movies" || collection == "horror"
+                                    val isMovie = collection == "movies" || collection == "horror" || collection == "indonesia"
                                     Text(
                                         if (isMovie) "Tekan untuk mulai menonton" else "Pilih episode untuk mulai menonton",
                                         style = MaterialTheme.typography.bodySmall,

@@ -96,6 +96,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.webunime.mobile.WebunimeApp
 import com.webunime.mobile.data.AnimeDetail
+import com.webunime.mobile.data.BstationPage
 import com.webunime.mobile.data.EmbedPlayback
 import com.webunime.mobile.data.FilmEmbed
 import com.webunime.mobile.data.EpisodeSummary
@@ -322,6 +323,7 @@ class PlayerActivity : ComponentActivity() {
                                 payload.episode?.players.orEmpty(),
                                 film = collection == "movies" ||
                                     collection == "horror" ||
+                                    collection == "indonesia" ||
                                     collection == "series",
                             )
                             val keep = selectedUrl?.takeIf { url -> players.any { it.url == url } }
@@ -429,7 +431,7 @@ class PlayerActivity : ComponentActivity() {
                 }
 
                 val isMovieCatalog =
-                    collection == "movies" || collection == "horror"
+                    collection == "movies" || collection == "horror" || collection == "indonesia"
                 val selectedEp = episodes.firstOrNull { it.episode == currentEpisode }
                     ?: episodes.firstOrNull()
                 val url = selectedUrl.orEmpty()
@@ -899,6 +901,11 @@ private fun PlaybackSurface(url: String, sync: PlayerSync) {
                             view: WebView,
                             request: WebResourceRequest,
                         ): WebResourceResponse? = WebPlayerProxy.intercept(request)
+
+                        // Cadangan bila DOCUMENT_START_SCRIPT tidak didukung WebView perangkat.
+                        override fun onPageFinished(view: WebView?, url: String?) {
+                            if (BstationPage.isBstation(url)) view?.evaluateJavascript(BstationPage.ONLY_PLAYER_JS, null)
+                        }
                     }
                     addJavascriptInterface(
                         FilmPlaybackBridge(
@@ -921,6 +928,11 @@ private fun PlaybackSurface(url: String, sync: PlayerSync) {
                     // Agen nonton bareng di semua frame (embed bersarang); diam di luar ruang.
                     if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
                         WebViewCompat.addDocumentStartJavaScript(this, WatchSyncAgent.SOURCE, setOf("*"))
+                        WebViewCompat.addDocumentStartJavaScript(
+                            this,
+                            BstationPage.ONLY_PLAYER_JS,
+                            setOf("https://www.bilibili.tv", "https://m.bilibili.tv"),
+                        )
                     }
                     sync.attach(this)
                     tag = ""

@@ -339,5 +339,6 @@ private fun collectionLabel(collection: String): String = when (collection) {
     "series" -> "Series"
     "movies" -> "Film"
     "horror" -> "Horor"
+    "indonesia" -> "Film Indonesia"
     else -> collection.replaceFirstChar { it.uppercase() }
 }
