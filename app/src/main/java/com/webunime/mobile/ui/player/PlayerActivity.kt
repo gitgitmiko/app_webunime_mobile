@@ -902,13 +902,6 @@ private fun PlaybackSurface(url: String, sync: PlayerSync) {
                             request: WebResourceRequest,
                         ): WebResourceResponse? = WebPlayerProxy.intercept(request)
 
-                        // Bstation otomatis membuka bstar:// (WebView → halaman error) dan, dari popup,
-                        // Google Play. Selama halaman Bstation terbuka, tetap di bilibili.tv.
-                        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                            if (!request.isForMainFrame || !BstationPage.isBstation(view.url)) return false
-                            return !BstationPage.isBstation(request.url?.toString())
-                        }
-
                         // Cadangan bila DOCUMENT_START_SCRIPT tidak didukung WebView perangkat.
                         override fun onPageFinished(view: WebView?, url: String?) {
                             if (BstationPage.isBstation(url)) view?.evaluateJavascript(BstationPage.ONLY_PLAYER_JS, null)
