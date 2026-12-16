@@ -20,8 +20,6 @@ data class FilmHome(
     val topHorror: List<AnimeCard> = emptyList(),
     val latestSeries: List<LatestItem> = emptyList(),
     val series: List<AnimeCard> = emptyList(),
-    /** Film Indonesia dengan server Bstation (/catalog/bstation). */
-    val bstation: List<AnimeCard> = emptyList(),
 )
 
 @JsonClass(generateAdapter = false)

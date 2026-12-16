@@ -79,8 +79,6 @@ class CatalogRepository(
             val topHorror = async { cardPage("horror", limit = TOP_ROW_LIMIT, sort = "top_random") }
             val latestSeries = async { latestPage("series-latest", HOME_ROW_LIMIT) }
             val series = async { cardPage("series", limit = HOME_ROW_LIMIT) }
-            // Opsional: gagal muat Bstation jangan sampai beranda film ikut gagal.
-            val bstation = async { runCatching { cardPage("bstation", limit = HOME_ROW_LIMIT) }.getOrNull() }
             FilmHome(
                 latestMovies = movies.await().items.map { it.withResolvedThumbnail("movies") },
                 topMovies = topMovies.await().items.map { it.withResolvedThumbnail("movies") },
@@ -88,7 +86,6 @@ class CatalogRepository(
                 topHorror = topHorror.await().items.map { it.withResolvedThumbnail("horror") },
                 latestSeries = latestSeries.await().items,
                 series = series.await().items.map { it.withResolvedThumbnail("series") },
-                bstation = bstation.await()?.items.orEmpty().map { it.withResolvedThumbnail("indonesia") },
             )
         }
     }
@@ -147,7 +144,7 @@ class CatalogRepository(
      * Related diambil paralel dari API per slug.
      */
     suspend fun seasonsFor(slug: String, collection: String = "anime"): List<SeasonGroup> {
-        if (collection == "movies" || collection == "horror" || collection == "indonesia") return emptyList()
+        if (collection == "movies" || collection == "horror") return emptyList()
         return apiCall {
             if (collection == "series") {
                 val current = hydrate(slug, "series")
