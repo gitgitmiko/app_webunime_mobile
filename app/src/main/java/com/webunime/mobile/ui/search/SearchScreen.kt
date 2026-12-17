@@ -37,6 +37,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.webunime.mobile.ui.components.qualityLabel
 import com.webunime.mobile.WebunimeApp
 import com.webunime.mobile.data.AnimeCard
 import com.webunime.mobile.ui.theme.Appear
@@ -176,12 +177,14 @@ fun SearchScreen(
                                     "movies" -> "Film"
                                     else -> item.type
                                 }
-                                if (!kind.isNullOrBlank() || !item.rating.isNullOrBlank()) {
+                                val meta = listOfNotNull(
+                                    kind?.takeIf { it.isNotBlank() },
+                                    item.rating?.takeIf { it.isNotBlank() }?.let { "★ $it" },
+                                    qualityLabel(item.quality),
+                                ).joinToString(" · ")
+                                if (meta.isNotEmpty()) {
                                     Text(
-                                        listOfNotNull(
-                                            kind?.takeIf { it.isNotBlank() },
-                                            item.rating?.takeIf { it.isNotBlank() }?.let { "★ $it" },
-                                        ).joinToString(" · "),
+                                        meta,
                                         color = MaterialTheme.colorScheme.primary,
                                         style = MaterialTheme.typography.labelSmall,
                                         modifier = Modifier.padding(top = 4.dp),

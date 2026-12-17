@@ -63,6 +63,8 @@ import androidx.compose.ui.util.lerp
 import coil.compose.AsyncImage
 import com.webunime.mobile.WebunimeApp
 import com.webunime.mobile.ui.components.PosterBadge
+import com.webunime.mobile.ui.components.QualityBadge
+import com.webunime.mobile.ui.components.qualityLabel
 import com.webunime.mobile.ui.theme.WuAccent
 import com.webunime.mobile.ui.theme.WuGold
 import com.webunime.mobile.ui.theme.WuMuted
@@ -306,6 +308,7 @@ fun <T> RankedRow(
     thumbOf: (T) -> String?,
     badgeOf: (T) -> String?,
     onClick: (T) -> Unit,
+    qualityOf: (T) -> String? = { null },
 ) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 8.dp),
@@ -347,6 +350,9 @@ fun <T> RankedRow(
                     )
                     badgeOf(item)?.let {
                         PosterBadge(it, accent = false, modifier = Modifier.padding(6.dp))
+                    }
+                    qualityLabel(qualityOf(item))?.let {
+                        QualityBadge(it, Modifier.align(Alignment.TopEnd).padding(6.dp))
                     }
                 }
             }

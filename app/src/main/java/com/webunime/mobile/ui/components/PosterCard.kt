@@ -150,6 +150,7 @@ fun PosterCard(
     badge: String? = null,
     badgeAccent: Boolean = false,
     wide: Boolean = false,
+    quality: String? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -200,6 +201,9 @@ fun PosterCard(
                         .padding(8.dp),
                 )
             }
+            qualityLabel(quality)?.let {
+                QualityBadge(it, Modifier.align(Alignment.TopEnd).padding(8.dp))
+            }
         }
         Text(
             text = title,
@@ -247,6 +251,26 @@ fun PosterBadge(text: String, accent: Boolean, modifier: Modifier = Modifier) {
     }
 }
 
+/** Label kualitas rilis (HD, CAM, …) atau null bila kosong. */
+fun qualityLabel(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }?.uppercase()
+
+/** Badge kualitas di pojok kanan atas poster; merah untuk rilis bioskop (CAM/TS). */
+@Composable
+fun QualityBadge(text: String, modifier: Modifier = Modifier) {
+    val cam = Regex("CAM|^TS$|TELESYNC").containsMatchIn(text)
+    Text(
+        text = text,
+        color = Color.White,
+        fontSize = 10.sp,
+        fontWeight = FontWeight.Bold,
+        maxLines = 1,
+        modifier = modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(if (cam) Color(0xFFD32F2F) else Color.Black.copy(alpha = 0.62f))
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+    )
+}
+
 @Composable
 fun <T> HorizontalPosterRow(
     items: List<T>,
@@ -259,6 +283,7 @@ fun <T> HorizontalPosterRow(
     badgeOf: (T) -> String? = { null },
     badgeAccent: Boolean = false,
     wide: Boolean = false,
+    qualityOf: (T) -> String? = { null },
 ) {
     val listState = rememberLazyListState()
     if (onReachEnd != null) {
@@ -291,6 +316,7 @@ fun <T> HorizontalPosterRow(
                 badge = badgeOf(item),
                 badgeAccent = badgeAccent,
                 wide = wide,
+                quality = qualityOf(item),
             )
         }
         if (loadingMore) {

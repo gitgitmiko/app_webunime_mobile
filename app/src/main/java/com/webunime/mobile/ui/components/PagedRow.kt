@@ -79,6 +79,7 @@ fun <T> PagedPosterRow(
     badgeOf: (T) -> String? = { null },
     badgeAccent: Boolean = false,
     wide: Boolean = false,
+    qualityOf: (T) -> String? = { null },
 ) {
     HorizontalPosterRow(
         items = state.items,
@@ -91,5 +92,6 @@ fun <T> PagedPosterRow(
         badgeOf = badgeOf,
         badgeAccent = badgeAccent,
         wide = wide,
+        qualityOf = qualityOf,
     )
 }

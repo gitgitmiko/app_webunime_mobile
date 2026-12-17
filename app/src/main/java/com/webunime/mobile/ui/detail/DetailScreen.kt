@@ -72,6 +72,7 @@ import com.webunime.mobile.data.AnimeDetail
 import com.webunime.mobile.data.EpisodeSummary
 import com.webunime.mobile.data.SeasonGroup
 import com.webunime.mobile.ui.account.AuthDialog
+import com.webunime.mobile.ui.components.qualityLabel
 import com.webunime.mobile.ui.components.MetaChip
 import com.webunime.mobile.ui.components.SectionTitle
 import com.webunime.mobile.ui.components.SimpleDropdown
@@ -396,6 +397,7 @@ fun DetailScreen(
                                                     style = MaterialTheme.typography.titleMedium,
                                                 )
                                             }
+                                            qualityLabel(data.quality)?.let { quality ->
                                             Badge(
                                                 modifier = Modifier
                                                     .align(Alignment.TopEnd)
@@ -404,10 +406,11 @@ fun DetailScreen(
                                                 contentColor = WuAccent,
                                             ) {
                                                 Text(
-                                                    "HD",
+                                                    quality,
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Bold,
                                                 )
+                                            }
                                             }
                                         }
                                     }

@@ -186,6 +186,7 @@ fun HomeScreen(
                                     titleOf = { it.displayTitle() },
                                     thumbOf = { it.thumbnail },
                                     badgeOf = ::ratingLabel,
+                                    qualityOf = { it.quality },
                                     subtitleOf = ::genreLabel,
                                     onClick = { item -> item.slug?.let(onOpenAnime) },
                                 )
@@ -199,6 +200,7 @@ fun HomeScreen(
                                     titleOf = { it.displayTitle() },
                                     thumbOf = { it.thumbnail },
                                     badgeOf = ::ratingLabel,
+                                    qualityOf = { it.quality },
                                     subtitleOf = ::genreLabel,
                                     onClick = { item -> item.slug?.let(onOpenAnime) },
                                 )
@@ -345,6 +347,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.rankedRow(
             titleOf = { it.displayTitle() },
             thumbOf = { it.thumbnail },
             badgeOf = ::ratingLabel,
+            qualityOf = { it.quality },
             onClick = { openFilm(it, collection, onOpenTitle) },
         )
     }
@@ -366,6 +369,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.filmRow(
             titleOf = { it.displayTitle() },
             thumbOf = { it.thumbnail },
             badgeOf = ::ratingLabel,
+            qualityOf = { it.quality },
             subtitleOf = ::genreLabel,
             onClick = { openFilm(it, collection, onOpenTitle) },
         )

@@ -50,6 +50,7 @@ data class AnimeCard(
     val episodes_count: Int? = null,
     val catalog: String? = null,
     val thumbnail_landscape: String? = null,
+    val quality: String? = null,
 ) {
     fun displayTitle(): String = judul ?: nama ?: slug ?: "Tanpa judul"
 
@@ -113,6 +114,7 @@ data class AnimeDetail(
     val season_label: String? = null,
     val related: List<RelatedAnime> = emptyList(),
     val episodes: List<EpisodeSummary> = emptyList(),
+    val quality: String? = null,
 ) {
     fun displayTitle(): String = judul ?: nama ?: slug ?: "Tanpa judul"
 }
@@ -206,6 +208,7 @@ data class CatalogAnimeItem(
     val related: List<RelatedAnime> = emptyList(),
     val episodes: List<CatalogEpisode> = emptyList(),
     val players: List<PlayerServer> = emptyList(),
+    val quality: String? = null,
 ) {
     fun displayTitle(): String = judul ?: nama ?: slug ?: "Tanpa judul"
 
@@ -257,6 +260,7 @@ data class CatalogAnimeItem(
             mal_id = mal_id,
             season_label = season_label,
             related = related,
+            quality = quality,
         )
     }
 
@@ -270,6 +274,7 @@ data class CatalogAnimeItem(
         genre = genre,
         episodes_count = episodes_count ?: episodes.size.takeIf { it > 0 },
         catalog = catalog,
+        quality = quality,
     )
 
     fun playbackFor(n: Int): EpisodePlayback {

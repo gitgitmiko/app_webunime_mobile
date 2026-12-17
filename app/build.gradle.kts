@@ -16,8 +16,8 @@ android {
         applicationId = "com.webunime.mobile"
         minSdk = 24
         targetSdk = 35
-        versionCode = 27
-        versionName = "0.7.8"
+        versionCode = 28
+        versionName = "0.7.9"
 
         buildConfigField(
             "String",
