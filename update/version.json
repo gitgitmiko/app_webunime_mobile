@@ -1,6 +1,6 @@
 {
-  "versionCode": 29,
-  "versionName": "0.8.0",
-  "apkUrl": "https://github.com/gitgitmiko/app_webunime_mobile/releases/download/v0.8.0/Weeboonime-v0.8.0.apk",
-  "changelog": "Server dipilih otomatis: kualitas 1080p diutamakan, server mati dilewati, dan pindah sendiri bila server gagal."
+  "versionCode": 30,
+  "versionName": "0.8.1",
+  "apkUrl": "https://github.com/gitgitmiko/app_webunime_mobile/releases/download/v0.8.1/Weeboonime-v0.8.1.apk",
+  "changelog": "Server kini dipilih otomatis dan pilihannya disembunyikan. Bisa ditampilkan lagi lewat Settings → Pemutar."
 }
