@@ -35,4 +35,7 @@ class CatalogApi(
 
     suspend fun episode(slug: String, n: Int, collection: String = "anime"): EpisodePlayback =
         repo.episode(slug, n, collection)
+
+    suspend fun playerHealth(collection: String, slug: String, episodeSlug: String?, urls: List<String>) =
+        repo.playerHealth(collection, slug, episodeSlug, urls)
 }

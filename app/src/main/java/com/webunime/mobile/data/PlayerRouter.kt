@@ -7,8 +7,14 @@ object PlayerRouter {
     fun preferred(players: List<PlayerServer>, film: Boolean = false): List<PlayerServer> {
         val raw = players.filter { !it.url.isNullOrBlank() }
         if (raw.isEmpty()) return emptyList()
-        return if (film) rankFilm(raw) else rankAnime(raw)
+        val ranked = if (film) rankFilm(raw) else rankAnime(raw)
+        // Resolusi tertinggi dulu (1080 → 720 → …), host jadi penentu bila sama (sama dengan web).
+        return ranked.sortedBy { resolutionRank((it.label ?: "").lowercase(), (it.url ?: "").lowercase()) }
     }
+
+    /** Server yang dilaporkan mati oleh /player-health dipindah ke paling belakang. */
+    fun withHealth(players: List<PlayerServer>, status: Map<String, String>): List<PlayerServer> =
+        players.sortedBy { status[it.url] == "dead" }
 
     fun pickDefault(players: List<PlayerServer>, film: Boolean = false): PlayerServer? =
         preferred(players, film).firstOrNull()

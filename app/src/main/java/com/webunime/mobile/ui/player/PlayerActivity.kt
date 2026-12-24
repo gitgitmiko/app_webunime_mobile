@@ -318,12 +318,23 @@ class PlayerActivity : ComponentActivity() {
                                 ?: animeTitle
                             episodeSlug = payload.episode?.slug
                             serverCollection = payload.collection
-                            players = PlayerRouter.preferred(
+                            var ranked = PlayerRouter.preferred(
                                 payload.episode?.players.orEmpty(),
                                 film = collection == "movies" ||
                                     collection == "horror" ||
                                     collection == "series",
                             )
+                            // Di luar ruang: lewati server mati (cek server, maks ~1,2 dtk).
+                            if (session == null && ranked.size > 1) {
+                                val health = app.catalogApi.playerHealth(
+                                    payload.collection ?: collection,
+                                    slug,
+                                    payload.episode?.slug,
+                                    ranked.take(6).mapNotNull { it.url },
+                                )
+                                ranked = PlayerRouter.withHealth(ranked, health)
+                            }
+                            players = ranked
                             val keep = selectedUrl?.takeIf { url -> players.any { it.url == url } }
                             selectedUrl = roomServerUrl?.takeIf { url -> players.any { it.url == url } }
                                 ?: keep.takeIf { session != null }
@@ -509,7 +520,17 @@ class PlayerActivity : ComponentActivity() {
                                     )
                                 error != null && players.isEmpty() ->
                                     Text(error ?: "", color = Color.White)
-                                url.isNotBlank() -> PlaybackSurface(url = url, sync = sync)
+                                url.isNotBlank() -> PlaybackSurface(
+                                    url = url,
+                                    sync = sync,
+                                    onFail = {
+                                        // Server gagal diputar → coba server berikutnya diam-diam.
+                                        if (session == null && selectedUrl == url) {
+                                            val i = shownPlayers.indexOfFirst { it.url == url }
+                                            shownPlayers.getOrNull(i + 1)?.url?.let { selectedUrl = it }
+                                        }
+                                    },
+                                )
                             }
                             roomState?.takeIf { isViewer && url.isNotBlank() }?.let { state ->
                                 ViewerLock(
@@ -752,7 +773,7 @@ private fun PlayerInfoPanel(
 }
 
 @Composable
-private fun PlaybackSurface(url: String, sync: PlayerSync) {
+private fun PlaybackSurface(url: String, sync: PlayerSync, onFail: () -> Unit = {}) {
     val context = LocalContext.current
     var playUrl by remember { mutableStateOf(url) }
     var resolving by remember { mutableStateOf(EmbedPlayback.canResolveDirect(url)) }
@@ -791,9 +812,25 @@ private fun PlaybackSurface(url: String, sync: PlayerSync) {
                 it.repeatMode = Player.REPEAT_MODE_OFF
             }
         }
+        val failNow by rememberUpdatedState(onFail)
+        // Hanya pindah server bila gagal sebelum sempat diputar; error di tengah tonton dibiarkan.
+        val started = remember { booleanArrayOf(false) }
+        DisposableEffect(player) {
+            val listener = object : Player.Listener {
+                override fun onPlaybackStateChanged(state: Int) {
+                    if (state == Player.STATE_READY) started[0] = true
+                }
+                override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                    if (!started[0]) failNow()
+                }
+            }
+            player.addListener(listener)
+            onDispose { player.removeListener(listener) }
+        }
         LaunchedEffect(playUrl) {
             val current = player.currentMediaItem?.localConfiguration?.uri?.toString()
             if (current == playUrl) return@LaunchedEffect
+            started[0] = false
             val http = DefaultHttpDataSource.Factory()
                 .setAllowCrossProtocolRedirects(true)
                 .setDefaultRequestProperties(EmbedPlayback.mediaHeaders(sourceUrl))

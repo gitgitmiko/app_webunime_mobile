@@ -10,6 +10,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
@@ -278,6 +280,35 @@ class CatalogRepository(
         return null
     }
 
+    /** Status server player { url: ok|dead|slow|unknown }; gagal/lewat batas waktu = kosong. */
+    suspend fun playerHealth(
+        collection: String,
+        slug: String,
+        episodeSlug: String?,
+        urls: List<String>,
+    ): Map<String, String> = withContext(Dispatchers.IO) {
+        runCatching {
+            val body = org.json.JSONObject()
+                .put("collection", collection)
+                .put("slug", slug)
+                .put("episodeSlug", episodeSlug ?: org.json.JSONObject.NULL)
+                .put("urls", org.json.JSONArray(urls))
+                .toString()
+            val request = Request.Builder()
+                .url(endpoint("player-health"))
+                .header("User-Agent", "WEBUNIME-Mobile/0.4")
+                .post(body.toRequestBody("application/json".toMediaType()))
+                .build()
+            val call = client.newCall(request)
+            // Jangan tahan pemutaran: lewat batas ini langsung putar urutan teratas.
+            call.timeout().timeout(HEALTH_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+            call.execute().use { res ->
+                val status = org.json.JSONObject(res.body?.string().orEmpty()).optJSONObject("status")
+                status?.keys()?.asSequence()?.associateWith { status.getString(it) }.orEmpty()
+            }
+        }.getOrDefault(emptyMap())
+    }
+
     private fun endpoint(
         vararg segments: String,
         params: HttpUrl.Builder.() -> Unit = {},
@@ -343,6 +374,7 @@ class CatalogRepository(
         const val DEFAULT_API_BASE = "https://gitgitmiko.my.id/api/v1/"
 
         private const val HOME_ROW_LIMIT = 24
+        private const val HEALTH_TIMEOUT_MS = 1200L
         private const val TOP_ROW_LIMIT = 10
         private const val MOVIES_LIMIT = 60
         private const val ITEM_TTL_MS = 10 * 60 * 1000L
