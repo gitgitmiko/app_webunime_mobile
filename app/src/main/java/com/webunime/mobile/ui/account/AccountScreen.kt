@@ -1,5 +1,6 @@
 package com.webunime.mobile.ui.account
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.webunime.mobile.BuildConfig
 import com.webunime.mobile.WebunimeApp
+import com.webunime.mobile.data.PlayerRouter
 import com.webunime.mobile.data.push.ContentKind
 import com.webunime.mobile.ui.components.BrandLogo
 import com.webunime.mobile.ui.components.SectionTitle
@@ -192,6 +194,41 @@ fun AccountScreen(
                                 onCheckedChange = { app.newContentPush.setEnabled(kind, it) },
                             )
                         }
+                    }
+                }
+            }
+
+            Appear(delayMs = 58) {
+                val prefs = remember {
+                    app.getSharedPreferences(PlayerRouter.PREFS, Context.MODE_PRIVATE)
+                }
+                var showServers by remember {
+                    mutableStateOf(prefs.getBoolean(PlayerRouter.KEY_SHOW_SERVERS, false))
+                }
+                SettingsCard {
+                    SectionTitle(
+                        "Pemutar",
+                        modifier = Modifier.padding(horizontal = 0.dp, vertical = 0.dp),
+                    )
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Tampilkan pilihan server", style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                "Bila mati, server terbaik dipilih otomatis.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Switch(
+                            checked = showServers,
+                            onCheckedChange = {
+                                showServers = it
+                                prefs.edit().putBoolean(PlayerRouter.KEY_SHOW_SERVERS, it).apply()
+                            },
+                        )
                     }
                 }
             }

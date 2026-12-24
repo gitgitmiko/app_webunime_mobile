@@ -2,6 +2,10 @@ package com.webunime.mobile.data
 
 object PlayerRouter {
 
+    /** SharedPreferences: tampilkan dropdown server di pemutar (default mati, server dipilih otomatis). */
+    const val PREFS = "player"
+    const val KEY_SHOW_SERVERS = "show_servers"
+
     private val filmPrefer = listOf("turbovip", "hydrax", "cast")
 
     fun preferred(players: List<PlayerServer>, film: Boolean = false): List<PlayerServer> {

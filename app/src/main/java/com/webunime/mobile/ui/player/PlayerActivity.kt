@@ -1,5 +1,6 @@
 ﻿package com.webunime.mobile.ui.player
 
+import android.content.Context
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -703,11 +704,18 @@ private fun PlayerInfoPanel(
                     "Putar",
                     modifier = Modifier.padding(horizontal = 0.dp),
                 )
+                val context = LocalContext.current
+                val showServers = remember {
+                    context.getSharedPreferences(PlayerRouter.PREFS, Context.MODE_PRIVATE)
+                        .getBoolean(PlayerRouter.KEY_SHOW_SERVERS, false)
+                }
                 Text(
                     when {
                         locked -> "Episode dan server diatur oleh host"
-                        hideEpisodes -> "Pilih server pemutar"
-                        else -> "Pilih episode dan server"
+                        hideEpisodes && showServers -> "Pilih server pemutar"
+                        hideEpisodes -> "Server terbaik dipilih otomatis"
+                        showServers -> "Pilih episode dan server"
+                        else -> "Pilih episode"
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -736,7 +744,7 @@ private fun PlayerInfoPanel(
                         enabled = !locked,
                     )
                 }
-                if (players.isNotEmpty()) {
+                if (showServers && players.isNotEmpty()) {
                     SimpleDropdown(
                         label = "Server",
                         options = players,
